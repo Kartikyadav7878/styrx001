@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STYRX // KINETIC COMMERCE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Inter:wght@300;900&family=Space+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #ff3c00;
+            --bg: #050505;
+            --card-w: 280px;
+            --card-h: 380px;
+            --panel-height: 80vh;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            background: var(--bg);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* --- STYRX NAVIGATION --- */
+        nav {
+            position: fixed; top: 0; width: 100%; padding: 30px 50px;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000; 
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, transparent 100%);
+            box-sizing: border-box;
+        }
+        .logo { 
+            font-family: 'Syncopate'; 
+            font-weight: 700; 
+            font-size: 1.4rem; 
+            letter-spacing: 10px; 
+            color: var(--accent);
+            text-shadow: 0 0 15px rgba(255, 60, 0, 0.4);
+        }
+
+        /* --- FEATURED KINETIC PANEL --- */
+        .hero-panel {
+            position: relative;
+            height: var(--panel-height);
+            width: 100%;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            filter: brightness(0.5);
+            transition: background-image 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 0;
+        }
+
+        /* The "Netflix" Gradient Overlay - tailored for products */
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: 
+                linear-gradient(90deg, var(--bg) 5%, transparent 60%),
+                linear-gradient(0deg, var(--bg) 0%, transparent 40%);
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            margin-left: 60px;
+            max-width: 700px;
+        }
+
+        .hero-status {
+            font-family: 'Space Mono', monospace;
+            color: var(--accent);
+            font-size: 0.75rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Pulse animation for 'Live' feel */
+        .pulse { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; animation: blink 1s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        .hero-title {
+            font-family: 'Syncopate';
+            font-size: 4.5rem;
+            line-height: 0.9;
+            margin: 0 0 20px 0;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .hero-desc {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #aaa;
+            margin-bottom: 35px;
+            border-left: 2px solid var(--accent);
+            padding-left: 20px;
+        }
+
+        .hero-btns { display: flex; gap: 20px; }
+
+        .btn {
+            padding: 15px 40px;
+            font-family: 'Syncopate';
+            font-size: 0.75rem;
+            cursor: pointer;
+            border: none;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: white; color: black; transform: translateY(-2px); }
+        .btn-secondary { background: rgba(255,255,255,0.1); color: white; backdrop-filter: blur(10px); }
+        .btn-secondary:hover { background: rgba(255,255,255,0.2); }
+
+        /* --- KINETIC PRODUCT ROWS --- */
+        .vortex-container {
+            position: relative;
+            z-index: 5;
+            margin-top: -80px;
+        }
+
+        .row-wrapper { padding-bottom: 60px; }
+
+        .row-header {
+            padding: 0 60px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .row-title {
+            font-family: 'Syncopate';
+            font-size: 1.1rem;
+            letter-spacing: 4px;
+            color: #fff;
+        }
+
+        .kinetic-row {
+            display: flex;
+            gap: 20px;
+            overflow-x: scroll;
+            padding: 20px 60px 40px 60px;
+            scrollbar-width: none;
+        }
+        .kinetic-row::-webkit-scrollbar { display: none; }
+
+        /* --- PRODUCT CARD --- */
+        .product-card {
+            flex: 0 0 var(--card-w);
+            height: var(--card-h);
+            background: #111;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        /* Netflix-style expansion */
+        .product-card:hover {
+            transform: scale(1.15);
+            z-index: 50;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+
+        .product-card img {
+            width: 100%; height: 100%; object-fit: cover;
+            filter: grayscale(0.5); transition: 0.4s;
+        }
+
+        .product-card:hover img { filter: grayscale(0); }
+
+        .card-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 10%, transparent 50%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 20px;
+            opacity: 0.8;
+            transition: 0.3s;
+        }
+
+        .product-card:hover .card-overlay { opacity: 1; }
+
+        .card-category { font-family: 'Space Mono'; font-size: 0.6rem; color: var(--accent); margin-bottom: 5px; }
+        .card-name { font-weight: 900; font-size: 0.9rem; text-transform: uppercase; }
+
+        /* --- MODAL / DETAILS --- */
+        #details-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95);
+            z-index: 2000; display: none; align-items: center; justify-content: center;
+            backdrop-filter: blur(20px);
+        }
+
+        .details-container {
+            width: 85%; max-width: 1100px;
+            display: grid; grid-template-columns: 1.2fr 1fr; gap: 50px;
+        }
+
+        .details-img { width: 100%; height: 600px; object-fit: cover; border: 1px solid #222; }
+
+        .close-x {
+            position: absolute; top: 40px; right: 60px;
+            font-family: 'Syncopate'; cursor: pointer; color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">STYRX</div>
+        <div style="font-family: 'Space Mono'; font-size: 0.7rem; color: #666;">SYS_REF: KINETIC_RETAIL_v4.0</div>
+    </nav>
+
+    <section class="hero-panel">
+        <div class="hero-bg" id="hero-bg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <div class="hero-status">
+                <span class="pulse"></span> LIVE_FEED // PRIORITY_HARDWARE
+            </div>
+            <h1 class="hero-title" id="hero-title">--</h1>
+            <p class="hero-desc" id="hero-desc">--</p>
+            <div class="hero-btns">
+                <button class="btn btn-primary" onclick="showFeatured()">Purchase Unit</button>
+                <button class="btn btn-secondary">Specifications</button>
+            </div>
+        </div>
+    </section>
+
+    <div class="vortex-container" id="vortex">
+        </div>
+
+    <div id="details-overlay">
+        <div class="close-x" onclick="closeDetails()">[ EXIT_TERMINAL ]</div>
+        <div class="details-container">
+            <img id="modal-img" src="" class="details-img">
+            <div class="details-body">
+                <div style="font-family: 'Space Mono'; color: var(--accent); margin-bottom: 10px;">PRODUCT_ID // ENCRYPTED</div>
+                <h1 id="modal-title" style="font-family: 'Syncopate'; font-size: 3rem; margin: 0 0 20px 0;">--</h1>
+                <h2 id="modal-price" style="font-family: 'Space Mono'; margin-bottom: 30px;">--</h2>
+                <p style="color: #888; line-height: 1.8; margin-bottom: 40px;">
+                    This unit features STYRX proprietary kinetic integration. Optimized for high-intensity 
+                    environments and neural-link synchronization. Includes full warranty and 
+                    deployment support.
+                </p>
+                <button class="btn btn-primary">Initialize Acquisition</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const featuredProducts = [
+            {
+                title: "Neuro_Link V.2",
+                desc: "High-bandwidth biological interface for seamless data-stream integration. Features 0.2ms latency and carbon-fiber casing.",
+                img: "https://images.unsplash.com/photo-1555680202-c86f0e12f086?q=80&w=2070",
+                price: "$12,400.00"
+            },
+            {
+                title: "Ghost Core X",
+                desc: "Stealth-grade processing unit with integrated thermal masking. The gold standard for silent system operations.",
+                img: "https://images.unsplash.com/photo-1581092162384-8987c1d64718?q=80&w=2070",
+                price: "$8,950.00"
+            },
+            {
+                title: "Onyx Plate 9",
+                desc: "Reinforced kinetic armor with liquid-cooling channels. Maximum protection without compromising agility.",
+                img: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2070",
+                price: "$5,200.00"
+            }
+        ];
+
+        const categories = [
+            { name: "Neural Systems", count: 10 },
+            { name: "Tactical Augments", count: 10 },
+            { name: "Cyber Hardware", count: 10 }
+        ];
+
+        let currentIndex = 0;
+
+        function updateHero() {
+            const item = featuredProducts[currentIndex];
+            document.getElementById('hero-bg').style.backgroundImage = `url('${item.img}')`;
+            document.getElementById('hero-title').innerText = item.title;
+            document.getElementById('hero-desc').innerText = item.desc;
+            currentIndex = (currentIndex + 1) % featuredProducts.length;
+        }
+
+        function buildRows() {
+            const container = document.getElementById('vortex');
+            
+            categories.forEach(cat => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'row-wrapper';
+                
+                let cardsHtml = '';
+                for(let i=1; i<=cat.count; i++) {
+                    const img = `https://picsum.photos/seed/${cat.name}${i}/600/800`;
+                    const price = (Math.random() * 5000 + 500).toFixed(2);
+                    const name = `${cat.name.split(' ')[0]} _${i}00`;
+                    
+                    cardsHtml += `
+                        <div class="product-card" onclick="openDetails('${name}', '${price}', '${img}')">
+                            <img src="${img}" alt="product">
+                            <div class="card-overlay">
+                                <div class="card-category">${cat.name}</div>
+                                <div class="card-name">${name}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                wrapper.innerHTML = `
+                    <div class="row-header">
+                        <div class="row-title">${cat.name}</div>
+                        <div style="font-family: 'Space Mono'; font-size: 0.7rem; color: #444;">VIEW_ALL [+]</div>
+                    </div>
+                    <div class="kinetic-row">${cardsHtml}</div>
+                `;
+                container.appendChild(wrapper);
+            });
+        }
+
+        function openDetails(name, price, img) {
+            document.getElementById('modal-title').innerText = name;
+            document.getElementById('modal-price').innerText = `$${price}`;
+            document.getElementById('modal-img').src = img;
+            document.getElementById('details-overlay').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDetails() {
+            document.getElementById('details-overlay').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function showFeatured() {
+            const item = featuredProducts[(currentIndex === 0 ? featuredProducts.length - 1 : currentIndex - 1)];
+            openDetails(item.title, item.price.replace('$', ''), item.img);
+        }
+
+        // Initialize
+        buildRows();
+        updateHero();
+        setInterval(updateHero, 6000);
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STYRX // KINETIC COMMERCE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Inter:wght@300;900&family=Space+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #ff3c00;
+            --bg: #050505;
+            --card-w: 280px;
+            --card-h: 380px;
+            --panel-height: 80vh;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            background: var(--bg);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* --- STYRX NAVIGATION --- */
+        nav {
+            position: fixed; top: 0; width: 100%; padding: 30px 50px;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000; 
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, transparent 100%);
+            box-sizing: border-box;
+        }
+        .logo { 
+            font-family: 'Syncopate'; 
+            font-weight: 700; 
+            font-size: 1.4rem; 
+            letter-spacing: 10px; 
+            color: var(--accent);
+            text-shadow: 0 0 15px rgba(255, 60, 0, 0.4);
+        }
+
+        /* --- FEATURED KINETIC PANEL --- */
+        .hero-panel {
+            position: relative;
+            height: var(--panel-height);
+            width: 100%;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            filter: brightness(0.5);
+            transition: background-image 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 0;
+        }
+
+        /* The "Netflix" Gradient Overlay - tailored for products */
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: 
+                linear-gradient(90deg, var(--bg) 5%, transparent 60%),
+                linear-gradient(0deg, var(--bg) 0%, transparent 40%);
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            margin-left: 60px;
+            max-width: 700px;
+        }
+
+        .hero-status {
+            font-family: 'Space Mono', monospace;
+            color: var(--accent);
+            font-size: 0.75rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Pulse animation for 'Live' feel */
+        .pulse { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; animation: blink 1s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        .hero-title {
+            font-family: 'Syncopate';
+            font-size: 4.5rem;
+            line-height: 0.9;
+            margin: 0 0 20px 0;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .hero-desc {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #aaa;
+            margin-bottom: 35px;
+            border-left: 2px solid var(--accent);
+            padding-left: 20px;
+        }
+
+        .hero-btns { display: flex; gap: 20px; }
+
+        .btn {
+            padding: 15px 40px;
+            font-family: 'Syncopate';
+            font-size: 0.75rem;
+            cursor: pointer;
+            border: none;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: white; color: black; transform: translateY(-2px); }
+        .btn-secondary { background: rgba(255,255,255,0.1); color: white; backdrop-filter: blur(10px); }
+        .btn-secondary:hover { background: rgba(255,255,255,0.2); }
+
+        /* --- KINETIC PRODUCT ROWS --- */
+        .vortex-container {
+            position: relative;
+            z-index: 5;
+            margin-top: -80px;
+        }
+
+        .row-wrapper { padding-bottom: 60px; }
+
+        .row-header {
+            padding: 0 60px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .row-title {
+            font-family: 'Syncopate';
+            font-size: 1.1rem;
+            letter-spacing: 4px;
+            color: #fff;
+        }
+
+        .kinetic-row {
+            display: flex;
+            gap: 20px;
+            overflow-x: scroll;
+            padding: 20px 60px 40px 60px;
+            scrollbar-width: none;
+        }
+        .kinetic-row::-webkit-scrollbar { display: none; }
+
+        /* --- PRODUCT CARD --- */
+        .product-card {
+            flex: 0 0 var(--card-w);
+            height: var(--card-h);
+            background: #111;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        /* Netflix-style expansion */
+        .product-card:hover {
+            transform: scale(1.15);
+            z-index: 50;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+
+        .product-card img {
+            width: 100%; height: 100%; object-fit: cover;
+            filter: grayscale(0.5); transition: 0.4s;
+        }
+
+        .product-card:hover img { filter: grayscale(0); }
+
+        .card-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 10%, transparent 50%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 20px;
+            opacity: 0.8;
+            transition: 0.3s;
+        }
+
+        .product-card:hover .card-overlay { opacity: 1; }
+
+        .card-category { font-family: 'Space Mono'; font-size: 0.6rem; color: var(--accent); margin-bottom: 5px; }
+        .card-name { font-weight: 900; font-size: 0.9rem; text-transform: uppercase; }
+
+        /* --- MODAL / DETAILS --- */
+        #details-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95);
+            z-index: 2000; display: none; align-items: center; justify-content: center;
+            backdrop-filter: blur(20px);
+        }
+
+        .details-container {
+            width: 85%; max-width: 1100px;
+            display: grid; grid-template-columns: 1.2fr 1fr; gap: 50px;
+        }
+
+        .details-img { width: 100%; height: 600px; object-fit: cover; border: 1px solid #222; }
+
+        .close-x {
+            position: absolute; top: 40px; right: 60px;
+            font-family: 'Syncopate'; cursor: pointer; color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">STYRX</div>
+        <div style="font-family: 'Space Mono'; font-size: 0.7rem; color: #666;">SYS_REF: KINETIC_RETAIL_v4.0</div>
+    </nav>
+
+    <section class="hero-panel">
+        <div class="hero-bg" id="hero-bg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <div class="hero-status">
+                <span class="pulse"></span> LIVE_FEED // PRIORITY_HARDWARE
+            </div>
+            <h1 class="hero-title" id="hero-title">--</h1>
+            <p class="hero-desc" id="hero-desc">--</p>
+            <div class="hero-btns">
+                <button class="btn btn-primary" onclick="showFeatured()">Purchase Unit</button>
+                <button class="btn btn-secondary">Specifications</button>
+            </div>
+        </div>
+    </section>
+
+    <div class="vortex-container" id="vortex">
+        </div>
+
+    <div id="details-overlay">
+        <div class="close-x" onclick="closeDetails()">[ EXIT_TERMINAL ]</div>
+        <div class="details-container">
+            <img id="modal-img" src="" class="details-img">
+            <div class="details-body">
+                <div style="font-family: 'Space Mono'; color: var(--accent); margin-bottom: 10px;">PRODUCT_ID // ENCRYPTED</div>
+                <h1 id="modal-title" style="font-family: 'Syncopate'; font-size: 3rem; margin: 0 0 20px 0;">--</h1>
+                <h2 id="modal-price" style="font-family: 'Space Mono'; margin-bottom: 30px;">--</h2>
+                <p style="color: #888; line-height: 1.8; margin-bottom: 40px;">
+                    This unit features STYRX proprietary kinetic integration. Optimized for high-intensity 
+                    environments and neural-link synchronization. Includes full warranty and 
+                    deployment support.
+                </p>
+                <button class="btn btn-primary">Initialize Acquisition</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const featuredProducts = [
+            {
+                title: "Neuro_Link V.2",
+                desc: "High-bandwidth biological interface for seamless data-stream integration. Features 0.2ms latency and carbon-fiber casing.",
+                img: "https://images.unsplash.com/photo-1555680202-c86f0e12f086?q=80&w=2070",
+                price: "$12,400.00"
+            },
+            {
+                title: "Ghost Core X",
+                desc: "Stealth-grade processing unit with integrated thermal masking. The gold standard for silent system operations.",
+                img: "https://images.unsplash.com/photo-1581092162384-8987c1d64718?q=80&w=2070",
+                price: "$8,950.00"
+            },
+            {
+                title: "Onyx Plate 9",
+                desc: "Reinforced kinetic armor with liquid-cooling channels. Maximum protection without compromising agility.",
+                img: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2070",
+                price: "$5,200.00"
+            }
+        ];
+
+        const categories = [
+            { name: "Neural Systems", count: 10 },
+            { name: "Tactical Augments", count: 10 },
+            { name: "Cyber Hardware", count: 10 }
+        ];
+
+        let currentIndex = 0;
+
+        function updateHero() {
+            const item = featuredProducts[currentIndex];
+            document.getElementById('hero-bg').style.backgroundImage = `url('${item.img}')`;
+            document.getElementById('hero-title').innerText = item.title;
+            document.getElementById('hero-desc').innerText = item.desc;
+            currentIndex = (currentIndex + 1) % featuredProducts.length;
+        }
+
+        function buildRows() {
+            const container = document.getElementById('vortex');
+            
+            categories.forEach(cat => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'row-wrapper';
+                
+                let cardsHtml = '';
+                for(let i=1; i<=cat.count; i++) {
+                    const img = `https://picsum.photos/seed/${cat.name}${i}/600/800`;
+                    const price = (Math.random() * 5000 + 500).toFixed(2);
+                    const name = `${cat.name.split(' ')[0]} _${i}00`;
+                    
+                    cardsHtml += `
+                        <div class="product-card" onclick="openDetails('${name}', '${price}', '${img}')">
+                            <img src="${img}" alt="product">
+                            <div class="card-overlay">
+                                <div class="card-category">${cat.name}</div>
+                                <div class="card-name">${name}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                wrapper.innerHTML = `
+                    <div class="row-header">
+                        <div class="row-title">${cat.name}</div>
+                        <div style="font-family: 'Space Mono'; font-size: 0.7rem; color: #444;">VIEW_ALL [+]</div>
+                    </div>
+                    <div class="kinetic-row">${cardsHtml}</div>
+                `;
+                container.appendChild(wrapper);
+            });
+        }
+
+        function openDetails(name, price, img) {
+            document.getElementById('modal-title').innerText = name;
+            document.getElementById('modal-price').innerText = `$${price}`;
+            document.getElementById('modal-img').src = img;
+            document.getElementById('details-overlay').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDetails() {
+            document.getElementById('details-overlay').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function showFeatured() {
+            const item = featuredProducts[(currentIndex === 0 ? featuredProducts.length - 1 : currentIndex - 1)];
+            openDetails(item.title, item.price.replace('$', ''), item.img);
+        }
+
+        // Initialize
+        buildRows();
+        updateHero();
+        setInterval(updateHero, 6000);
+    </script>
+</body>
+</html>
